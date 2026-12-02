@@ -190,12 +190,10 @@
       #workshop-main-tabs [role="tab"] { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; justify-content: center; padding: .5rem .45rem; font-size: .68rem; line-height: 1.2; }
       #workshop-main-tabs [role="tab"] i { flex: 0 0 auto; }
       #settings-modal { padding: .75rem; }
-      #settings-modal > div { width: 100%; max-width: 56rem; height: auto; max-height: 94vh; border-radius: 1rem; }
+      #settings-modal > div { width: 100%; max-width: 56rem; height: auto; max-height: 94vh; max-height: 94dvh; border-radius: 1rem; }
       #settings-modal input, #settings-modal select, #settings-modal button { min-width: 0; max-width: 100%; }
       #workshops-list { grid-template-columns: 1fr; }
     }
-    #data-conflict-modal { overscroll-behavior: contain; }
-    #data-conflict-modal > div { width: min(100%, 56rem); max-height: min(94vh, 56rem); max-height: min(94dvh, 56rem); }
     #data-conflict-list { width: 100%; max-width: 100%; min-width: 0; flex: 1 1 auto; overflow-x: hidden; }
     #data-conflict-list > article,
     #data-conflict-list article > div.grid,
@@ -210,13 +208,7 @@
     @media (min-width: 768px) {
       #data-conflict-list article > div.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 640px) {
-      #data-conflict-modal { padding: .5rem; align-items: center; }
-      #data-conflict-modal > div { max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); border-radius: 1rem; }
-      #data-conflict-modal > div > :first-child { padding: .875rem 1rem; }
-      #data-conflict-modal > div > :last-child { padding: .75rem; }
-      #data-conflict-list { padding: .75rem; }
-    }
+    @media (max-width: 640px) { #data-conflict-list { max-height: 55dvh; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -298,11 +290,10 @@
       <button id="sidebar-tab-reminders" type="button" onclick="switchAppTab('reminders')" class="sidebar-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="laptop" class="h-4 w-4"></i><span>Equipamentos</span></button>
       <button id="sidebar-tab-workshops" type="button" onclick="switchAppTab('workshops')" class="sidebar-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="bot" class="h-4 w-4"></i><span class="sidebar-label-desktop">Oficinas de Robótica</span><span class="sidebar-label-mobile">Robótica</span></button>
       <button id="sidebar-tab-professor" type="button" onclick="switchAppTab('professor')" class="sidebar-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="map-pin" class="h-4 w-4"></i><span class="sidebar-label-desktop">Localizar Professor</span><span class="sidebar-label-mobile">Professores</span></button>
-      <button id="sidebar-tab-settings-mobile" type="button" onclick="openSettingsModal()" class="sidebar-link mobile-settings-link items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="settings" class="h-4 w-4"></i><span>Ajustes</span></button>
-      <button id="sidebar-tab-conflicts-mobile" type="button" onclick="openDataConflictResolution()" class="sidebar-link mobile-conflicts-link items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="git-compare-arrows" class="h-4 w-4"></i><span>Conflitos</span><span id="sidebar-conflict-count-mobile" class="hidden rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-700"></span></button>
+      <button id="sidebar-tab-settings-mobile" type="button" onclick="openSettingsModal()" class="sidebar-link mobile-settings-link items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="settings" class="h-4 w-4"></i><span>Ajustes</span><span id="sidebar-conflict-count-mobile" class="hidden rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-700"></span></button>
     </nav>
     <p class="sidebar-section-label px-4 pb-2 pt-6 text-[10px] font-bold uppercase tracking-widest text-slate-400">Sistema</p>
-    <div class="sidebar-desktop-settings space-y-1 px-2"><button id="sidebar-settings-desktop" type="button" onclick="openSettingsModal()" class="sidebar-link flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="settings" class="h-4 w-4"></i><span>Configurações</span></button><button id="sidebar-conflicts-desktop" type="button" onclick="openDataConflictResolution()" class="sidebar-link flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="git-compare-arrows" class="h-4 w-4"></i><span>Conflitos</span><span id="sidebar-conflict-count-desktop" class="hidden ml-auto rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-700"></span></button></div>
+    <div class="sidebar-desktop-settings space-y-1 px-2"><button id="sidebar-settings-desktop" type="button" onclick="openSettingsModal()" class="sidebar-link flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700"><i data-lucide="settings" class="h-4 w-4"></i><span>Configurações</span><span id="sidebar-conflict-count-desktop" class="hidden ml-auto rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-700"></span></button></div>
     <div class="sidebar-bottom mt-auto border-t border-slate-100 p-3">
       <div class="mb-2 rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-700">Monitoramento Ativo</span><span id="sidebar-clock" class="font-mono text-emerald-700"></span></div><p class="mt-2 text-[11px] leading-relaxed text-slate-500">Alertas de equipamentos e oficinas ligados.</p></div>
       <button type="button" onclick="signOut()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100"><i data-lucide="log-out" class="h-4 w-4"></i>Sair da Sessão</button>
@@ -808,6 +799,7 @@
           <button id="settings-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-schedule" onclick="switchSettingsTab('schedule')" class="settings-tab rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:bg-emerald-50">Horários dos professores</button>
           <button id="settings-tab-robotics" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-robotics" onclick="switchSettingsTab('robotics')" class="settings-tab rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:bg-emerald-50"><i data-lucide="bot" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]"></i>Robótica</button>
           <button id="settings-tab-other" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-other" onclick="switchSettingsTab('other')" class="settings-tab rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:bg-emerald-50">Backup e Alertas</button>
+          <button id="settings-tab-conflicts" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-conflicts" onclick="switchSettingsTab('conflicts')" class="settings-tab rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:bg-emerald-50"><i data-lucide="git-compare-arrows" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]"></i>Conflitos <span id="settings-conflict-count" class="hidden ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-700"></span></button>
         </div>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
@@ -958,6 +950,12 @@
             Apagar todos os registros
           </button>
         </div>
+        </section>
+        <section id="settings-panel-conflicts" role="tabpanel" aria-labelledby="settings-tab-conflicts" class="settings-panel hidden space-y-3" aria-label="Conflitos entre dados locais e online">
+          <div><h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Conflitos entre dados locais e online</h4><p class="mt-1 text-xs leading-relaxed text-slate-500">São exibidos apenas os campos divergentes. Confira a última gravação conhecida de cada versão, escolha qual manter e confirme para atualizar o aparelho e o Firebase.</p><p class="mt-2 text-[10px] font-semibold text-rose-700"><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-rose-200"></span>Em vermelho: informações divergentes</p></div>
+          <div id="data-conflict-list" class="min-h-0 max-h-[55vh] space-y-3 overflow-y-auto overflow-x-hidden"></div>
+          <div id="data-conflict-empty" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-8 text-center"><i data-lucide="circle-check" class="mx-auto h-9 w-9 text-emerald-600"></i><h3 class="mt-2 text-sm font-bold text-slate-800">Nenhum conflito encontrado</h3><p class="mt-1 text-xs text-slate-500">Os dados locais e online estão alinhados.</p></div>
+          <div class="space-y-3 border-t border-slate-200 pt-3"><div class="flex flex-wrap items-center justify-between gap-2"><p id="data-conflict-selection-status" class="text-xs text-slate-500"></p><button id="data-conflict-apply" type="button" onclick="confirmResolveDataConflicts()" disabled class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40">Confirmar escolhas</button></div><div id="data-conflict-bulk-actions" class="flex flex-wrap justify-end gap-2"><button type="button" onclick="selectAllDataConflictSources('local')" class="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">Manter todos locais</button><button type="button" onclick="selectAllDataConflictSources('online')" class="rounded-lg border border-sky-300 bg-white px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-50">Usar todos do Firebase</button></div></div>
         </section>
       </div>
       <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
@@ -1719,7 +1717,7 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
 
     function updateDataConflictIndicator() {
       const count = pendingDataConflict?.conflicts?.length || 0;
-      ['sidebar-conflict-count-desktop', 'sidebar-conflict-count-mobile'].forEach(id => {
+      ['sidebar-conflict-count-desktop', 'sidebar-conflict-count-mobile', 'settings-conflict-count'].forEach(id => {
         const badge = document.getElementById(id);
         if (!badge) return;
         badge.textContent = String(count);
@@ -1730,14 +1728,12 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
     function renderDataConflictResolution() {
       const list = document.getElementById('data-conflict-list');
       const empty = document.getElementById('data-conflict-empty');
-      const close = document.getElementById('data-conflict-close');
       const apply = document.getElementById('data-conflict-apply');
       const bulkActions = document.getElementById('data-conflict-bulk-actions');
       const status = document.getElementById('data-conflict-selection-status');
       const conflicts = pendingDataConflict?.conflicts || [];
       empty.classList.toggle('hidden', conflicts.length > 0);
       list.classList.toggle('hidden', conflicts.length === 0);
-      close.classList.toggle('hidden', conflicts.length > 0);
       apply.classList.toggle('hidden', conflicts.length === 0);
       bulkActions?.classList.toggle('hidden', conflicts.length === 0);
       if (!conflicts.length) {
@@ -1802,24 +1798,17 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
       if (resumeQueuedSave && !pendingDataConflict) queueCloudSave();
       renderDataConflictResolution();
       updateDataConflictIndicator();
-      const modal = document.getElementById('data-conflict-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
+      openSettingsModal('conflicts');
     }
 
     function closeDataConflictResolution() {
       if (pendingDataConflict?.conflicts?.length) return;
-      const modal = document.getElementById('data-conflict-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      closeSettingsModal();
     }
 
     function closeDataConflictOnBackdrop(event) {
       if (event.target !== event.currentTarget) return;
-      const modal = document.getElementById('data-conflict-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      closeSettingsOnBackdrop(event);
     }
 
     function selectDataConflictSource(key, source) {
@@ -4395,8 +4384,8 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
       );
     }
 
-    function openSettingsModal() {
-      switchSettingsTab('school');
+    function openSettingsModal(initialTab = 'school') {
+      switchSettingsTab(initialTab);
       populateSchoolDataFields();
       populateProfessorScheduleEditor();
       const pageTitle = document.getElementById('app-page-title');
@@ -4503,7 +4492,7 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
     }
 
     function switchSettingsTab(tab) {
-      const validTabs = ['school', 'reminders', 'records', 'links', 'schedule', 'robotics', 'other'];
+      const validTabs = ['school', 'reminders', 'records', 'links', 'schedule', 'robotics', 'other', 'conflicts'];
       if (!validTabs.includes(tab)) tab = 'school';
       validTabs.forEach(name => {
         const button = document.getElementById('settings-tab-' + name);
@@ -4518,6 +4507,7 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
       else restoreRoboticsFrameToWorkshops();
       if (tab === 'links') renderClassModuleLinks();
       if (tab === 'reminders') renderTaskReminderCategories();
+      if (tab === 'conflicts') renderDataConflictResolution();
     }
 
     function closeSettingsModal() {
@@ -5135,14 +5125,6 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
     </div>
     <div id="booking-day-details" class="space-y-3 p-4 sm:p-5"></div>
   </dialog>
-  <div id="data-conflict-modal" onclick="closeDataConflictOnBackdrop(event)" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-5" role="dialog" aria-modal="true" aria-labelledby="data-conflict-title">
-    <div class="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-      <div class="border-b border-slate-200 px-5 py-4"><h2 id="data-conflict-title" class="text-base font-bold text-slate-900">Conflitos entre dados locais e online</h2><p class="mt-1 text-xs leading-relaxed text-slate-500">São exibidos apenas os campos divergentes. Confira a última gravação conhecida de cada versão, escolha qual manter e confirme para atualizar o aparelho e o Firebase.</p><div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-semibold"><span class="text-rose-700"><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-rose-200"></span>Em vermelho: informações divergentes</span></div></div>
-      <div id="data-conflict-list" class="min-h-0 space-y-3 overflow-y-auto p-4 sm:p-5"></div>
-      <div id="data-conflict-empty" class="hidden p-8 text-center"><i data-lucide="circle-check" class="mx-auto h-9 w-9 text-emerald-600"></i><h3 class="mt-2 text-sm font-bold text-slate-800">Nenhum conflito encontrado</h3><p class="mt-1 text-xs text-slate-500">Os dados locais e online estão alinhados.</p></div>
-      <div class="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5"><div class="flex flex-wrap items-center justify-between gap-2"><p id="data-conflict-selection-status" class="text-xs text-slate-500"></p><div class="flex gap-2"><button id="data-conflict-close" type="button" onclick="closeDataConflictResolution()" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">Fechar</button><button id="data-conflict-apply" type="button" onclick="confirmResolveDataConflicts()" disabled class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40">Confirmar escolhas</button></div></div><div id="data-conflict-bulk-actions" class="flex flex-wrap justify-end gap-2"><button type="button" onclick="selectAllDataConflictSources('local')" class="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">Manter todos locais</button><button type="button" onclick="selectAllDataConflictSources('online')" class="rounded-lg border border-sky-300 bg-white px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-50">Usar todos do Firebase</button></div></div>
-    </div>
-  </div>
 </body>
 </html>
 
