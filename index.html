@@ -374,8 +374,9 @@
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="sm:col-span-2"><label for="task-reminder-title" class="mb-1 block text-xs font-semibold text-slate-700">Lembrete e Entrega</label><input id="task-reminder-title" required maxlength="140" placeholder="Ex.: corrigir avaliações do 5º ano" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
           <div><label for="task-reminder-category" class="mb-1 block text-xs font-semibold text-slate-700">Tipo de Lembrete ou Entrega</label><select id="task-reminder-category" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"><option value="">Selecione</option></select></div>
-          <div><label for="task-reminder-due-date" class="mb-1 block text-xs font-semibold text-slate-700">Prazo para finalizar</label><input id="task-reminder-due-date" type="date" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
-          <div><label for="task-reminder-due-time" class="mb-1 block text-xs font-semibold text-slate-700">Horário (opcional)</label><input id="task-reminder-due-time" type="time" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+          <div><label for="task-reminder-due-date" class="mb-1 block text-xs font-semibold text-slate-700">Data</label><input id="task-reminder-due-date" type="date" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+          <div><label for="task-reminder-due-time" class="mb-1 block text-xs font-semibold text-slate-700">Início (opcional)</label><input id="task-reminder-due-time" type="time" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+          <div><label for="task-reminder-end-time" class="mb-1 block text-xs font-semibold text-slate-700">Fim (opcional)</label><input id="task-reminder-end-time" type="time" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
           <div><label for="task-reminder-requester" class="mb-1 block text-xs font-semibold text-slate-700">Quem solicitou</label><input id="task-reminder-requester" required maxlength="100" placeholder="Nome do solicitante" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
           <div><label for="task-reminder-notes" class="mb-1 block text-xs font-semibold text-slate-700">Observações</label><input id="task-reminder-notes" maxlength="300" placeholder="Detalhes importantes (opcional)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>
         </div>
@@ -2755,13 +2756,14 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
       const category = document.getElementById('task-reminder-category').value;
       const dueDate = document.getElementById('task-reminder-due-date').value;
       const dueTime = document.getElementById('task-reminder-due-time').value;
+      const endTime = document.getElementById('task-reminder-end-time').value;
       const requester = document.getElementById('task-reminder-requester').value.trim();
       const observations = document.getElementById('task-reminder-notes').value.trim();
       if (!title || !category || !dueDate || !requester) return;
       const timestamp = new Date().toISOString();
       const reminder = {
         id: existing ? existing.id : `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        title, category, dueDate, dueTime, requester, observations,
+        title, category, dueDate, dueTime, endTime, requester, observations,
         completed: Boolean(existing?.completed),
         completedAt: existing?.completedAt || '',
         createdAt: existing?.createdAt || timestamp,
@@ -2786,6 +2788,7 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
       document.getElementById('task-reminder-category').value = reminder.category || '';
       document.getElementById('task-reminder-due-date').value = reminder.dueDate || '';
       document.getElementById('task-reminder-due-time').value = reminder.dueTime || '';
+      document.getElementById('task-reminder-end-time').value = reminder.endTime || '';
       document.getElementById('task-reminder-requester').value = reminder.requester || '';
       document.getElementById('task-reminder-notes').value = reminder.observations || '';
       document.getElementById('task-reminder-save').innerHTML = '<i data-lucide="save" class="h-4 w-4"></i>Salvar alterações';
@@ -3077,18 +3080,18 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
       const nowTimestamp = Date.now();
       const pendingDueTimestamps = taskReminders
         .filter(item => !item.completed && item.dueDate)
-        .map(item => new Date(`${item.dueDate}T${item.dueTime || '23:59:59'}`).getTime())
+        .map(item => new Date(`${item.dueDate}T${item.endTime || item.dueTime || '23:59:59'}`).getTime())
         .filter(timestamp => Number.isFinite(timestamp) && timestamp >= nowTimestamp);
       const nearestPendingDue = pendingDueTimestamps.length ? Math.min(...pendingDueTimestamps) : NaN;
       const farthestPendingDue = pendingDueTimestamps.length ? Math.max(...pendingDueTimestamps) : NaN;
-      const sorted = [...taskReminders].sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed)) || String(a.dueDate || '').localeCompare(String(b.dueDate || '')) || String(a.dueTime || '').localeCompare(String(b.dueTime || '')));
+      const sorted = [...taskReminders].sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed)) || String(a.dueDate || '').localeCompare(String(b.dueDate || '')) || String(a.endTime || a.dueTime || '').localeCompare(String(b.endTime || b.dueTime || '')));
       document.getElementById('task-reminder-count').textContent = `${taskReminders.length} ${taskReminders.length === 1 ? 'lembrete' : 'lembretes'}`;
-      document.getElementById('task-reminder-overdue-count').textContent = taskReminders.filter(item => !item.completed && item.dueDate && new Date(`${item.dueDate}T${item.dueTime || '23:59:59'}`).getTime() < nowTimestamp).length;
+      document.getElementById('task-reminder-overdue-count').textContent = taskReminders.filter(item => !item.completed && item.dueDate && new Date(`${item.dueDate}T${item.endTime || item.dueTime || '23:59:59'}`).getTime() < nowTimestamp).length;
       document.getElementById('task-reminder-today-count').textContent = taskReminders.filter(item => !item.completed && item.dueDate === today).length;
       empty.classList.toggle('hidden', sorted.length > 0);
       list.innerHTML = sorted.map(item => {
         const completed = Boolean(item.completed);
-        const dueTimestamp = item.dueDate ? new Date(`${item.dueDate}T${item.dueTime || '23:59:59'}`).getTime() : NaN;
+        const dueTimestamp = item.dueDate ? new Date(`${item.dueDate}T${item.endTime || item.dueTime || '23:59:59'}`).getTime() : NaN;
         const overdue = !completed && item.dueDate < today;
         const overdueToday = !completed && item.dueDate === today && dueTimestamp < nowTimestamp;
 
@@ -3103,20 +3106,35 @@ const PROFESSOR_SCHEDULE_ROWS = `0|07:00-07:50|24:0,10:1,22:2,11:3,13:4,19:5,16:
         const createdTimestamp = item.createdAt ? new Date(item.createdAt).getTime() : NaN;
         const progressStartTimestamp = Number.isFinite(createdTimestamp) ? createdTimestamp : dueTimestamp - 86400000;
         const progressDuration = dueTimestamp - progressStartTimestamp;
+        const completionTimestamp = completedAtDate && !Number.isNaN(completedAtDate.getTime()) ? completedAtDate.getTime() : NaN;
+        const completedLate = completed && Number.isFinite(completionTimestamp) && Number.isFinite(dueTimestamp) && completionTimestamp > dueTimestamp;
+        const completedNearDeadline = completed && Number.isFinite(completionTimestamp) && Number.isFinite(dueTimestamp) && completionTimestamp <= dueTimestamp && dueTimestamp - completionTimestamp <= 86400000;
         const urgencyProgress = completed
-          ? 100
+          ? Number.isFinite(completionTimestamp)
+            ? progressDuration > 0
+              ? Math.max(0, Math.min(100, ((completionTimestamp - progressStartTimestamp) / progressDuration) * 100))
+              : completionTimestamp >= dueTimestamp ? 100 : 0
+            : 100
           : !Number.isFinite(dueTimestamp) ? 0
             : dueTimestamp <= nowTimestamp ? 100
               : progressDuration > 0
                 ? Math.max(0, Math.min(100, ((nowTimestamp - progressStartTimestamp) / progressDuration) * 100))
                 : 0;
-        const barHue = completed ? 145 : overdue || overdueToday ? 4 : dueToday ? 38 : 145;
-        const deadlineBar = item.dueDate ? `<div class="mt-3.5 h-3 overflow-hidden rounded-full border border-slate-200/80 bg-slate-100 shadow-inner" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(urgencyProgress)}" aria-label="Proximidade do prazo"><div class="h-full rounded-full transition-[width,background-color] duration-700 ease-out" style="width:${urgencyProgress}%;background:linear-gradient(90deg,hsl(${barHue} 86% 58%),hsl(${barHue} 78% 42%));box-shadow:0 0 8px hsl(${barHue} 78% 48% / 35%)"></div></div>` : '';
+        const colorProgress = Math.max(0, Math.min(1, (urgencyProgress - 50) / 44));
+        const easedColorProgress = colorProgress * colorProgress * (3 - 2 * colorProgress);
+        const barHue = completed
+          ? completedLate ? 4 : completedNearDeadline ? 48 : 145
+          : overdue || overdueToday ? 4 : 145 + (4 - 145) * easedColorProgress;
+        const barLabel = completed
+          ? completedLate ? 'Concluído com atraso' : completedNearDeadline ? 'Concluído próximo ao prazo' : 'Concluído antecipadamente'
+          : 'Proximidade do prazo';
+        const deadlineBar = item.dueDate ? `<div class="mt-3.5 h-3 overflow-hidden rounded-full border border-slate-200/80 bg-slate-100 shadow-inner" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(urgencyProgress)}" aria-label="${barLabel}"><div class="h-full rounded-full transition-[width,background-color,box-shadow] duration-700 ease-out" style="width:${urgencyProgress}%;background-color:hsl(${barHue} 72% 46%);box-shadow:0 0 9px hsl(${barHue} 72% 46% / 32%)"></div></div>` : '';
         const completeButton = completed
           ? '<i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>Reabrir'
           : '<i data-lucide="circle-check" class="h-3.5 w-3.5"></i>Concluído';
         const completeStyle = completed ? 'border border-slate-200 text-slate-600 hover:bg-slate-50' : 'border border-emerald-200 text-emerald-700 hover:bg-emerald-50';
-        return `<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${completed ? 'opacity-80' : ''}"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">${escapeHTML(item.category || 'Demanda')}</span><h4 class="mt-2 break-words text-sm font-bold ${titleStyle}">${escapeHTML(item.title || 'Demanda sem título')}</h4></div>${completed ? '<span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700">Concluída</span>' : ''}</div><div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span><i data-lucide="calendar-days" class="mr-1 inline h-3.5 w-3.5"></i>${escapeHTML(formatDateBR(item.dueDate))}</span>${item.dueTime ? `<span><i data-lucide="clock-3" class="mr-1 inline h-3.5 w-3.5"></i>${escapeHTML(item.dueTime)}</span>` : ''}<span><i data-lucide="user-round" class="mr-1 inline h-3.5 w-3.5"></i>Solicitado por ${escapeHTML(item.requester || 'Não informado')}</span></div>${completedAtLabel}${deadlineBar}${item.observations ? `<p class="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600">${escapeHTML(item.observations)}</p>` : ''}<div class="mt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" data-task-action="complete" data-task-id="${escapeHTML(String(item.id))}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${completeStyle}">${completeButton}</button><button type="button" data-task-action="edit" data-task-id="${escapeHTML(String(item.id))}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><i data-lucide="pencil" class="h-3.5 w-3.5"></i>Editar</button><button type="button" data-task-action="delete" data-task-id="${escapeHTML(String(item.id))}" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i>Excluir</button></div></article>`;
+        const reminderTimeLabel = item.dueTime && item.endTime ? `${item.dueTime}–${item.endTime}` : item.dueTime || item.endTime || '';
+        return `<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${completed ? 'opacity-80' : ''}"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">${escapeHTML(item.category || 'Demanda')}</span><h4 class="mt-2 break-words text-sm font-bold ${titleStyle}">${escapeHTML(item.title || 'Demanda sem título')}</h4></div>${completed ? '<span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700">Concluída</span>' : ''}</div><div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span><i data-lucide="calendar-days" class="mr-1 inline h-3.5 w-3.5"></i>${escapeHTML(formatDateBR(item.dueDate))}</span>${reminderTimeLabel ? `<span><i data-lucide="clock-3" class="mr-1 inline h-3.5 w-3.5"></i>${escapeHTML(reminderTimeLabel)}</span>` : ''}<span><i data-lucide="user-round" class="mr-1 inline h-3.5 w-3.5"></i>Solicitado por ${escapeHTML(item.requester || 'Não informado')}</span></div>${completedAtLabel}${deadlineBar}${item.observations ? `<p class="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600">${escapeHTML(item.observations)}</p>` : ''}<div class="mt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" data-task-action="complete" data-task-id="${escapeHTML(String(item.id))}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${completeStyle}">${completeButton}</button><button type="button" data-task-action="edit" data-task-id="${escapeHTML(String(item.id))}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><i data-lucide="pencil" class="h-3.5 w-3.5"></i>Editar</button><button type="button" data-task-action="delete" data-task-id="${escapeHTML(String(item.id))}" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i>Excluir</button></div></article>`;
       }).join('');
       list.querySelectorAll('[data-task-action="complete"]').forEach(button => button.addEventListener('click', () => toggleTaskReminderCompleted(button.dataset.taskId)));
       list.querySelectorAll('[data-task-action="edit"]').forEach(button => button.addEventListener('click', () => editTaskReminder(button.dataset.taskId)));
